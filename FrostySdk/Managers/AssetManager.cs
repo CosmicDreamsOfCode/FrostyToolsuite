@@ -427,9 +427,17 @@ namespace FrostySdk.Managers
     public class AssetManagerImportResult
     {
         public bool InvalidatedDueToPatch { get; internal set; }
-        public List<EbxAssetEntry> AddedAssets { get; internal set; }
-        public List<EbxAssetEntry> ModifiedAssets { get; internal set; }
-        public List<EbxAssetEntry> RemovedAssets { get; internal set; }
+        public List<EbxAssetEntry> AddedEbxAssets { get; internal set; }
+        public List<EbxAssetEntry> ModifiedEbxAssets { get; internal set; }
+        public List<EbxAssetEntry> RemovedEbxAssets { get; internal set; }
+
+        public List<ResAssetEntry> AddedResAssets { get; internal set; }
+        public List<ResAssetEntry> ModifiedResAssets { get; internal set; }
+        public List<ResAssetEntry> RemovedResAssets { get; internal set; }
+
+        public List<ChunkAssetEntry> AddedChkAssets { get; internal set; }
+        public List<ChunkAssetEntry> ModifiedChkAssets { get; internal set; }
+        public List<ChunkAssetEntry> RemovedChkAssets { get; internal set; }
     }
 
     public interface ICustomAssetManager
@@ -606,9 +614,11 @@ namespace FrostySdk.Managers
         public void Initialize(bool additionalStartup = true, AssetManagerImportResult result = null)
         {
             DateTime StartTime = DateTime.Now;
-            List<EbxAssetEntry> prePatchCache = new List<EbxAssetEntry>();
+            List<EbxAssetEntry> prePatchEbx = new List<EbxAssetEntry>();
+            List<ResAssetEntry> prePatchRes = new List<ResAssetEntry>();
+            List<ChunkAssetEntry> prePatchChk = new List<ChunkAssetEntry>();
 
-            if (!ReadFromCache(out prePatchCache))
+            if (!ReadFromCache(out prePatchEbx, out prePatchRes, out prePatchChk))
             {
                 BinarySbDataHelper helper = new BinarySbDataHelper(this);
 
@@ -662,17 +672,18 @@ namespace FrostySdk.Managers
 
                 if (result != null && ProfilesLibrary.DataVersion != (int)ProfileVersion.Fifa19 && ProfilesLibrary.DataVersion != (int)ProfileVersion.Madden20 && ProfilesLibrary.DataVersion != (int)ProfileVersion.Fifa20)
                 {
-                    result.InvalidatedDueToPatch = prePatchCache != null;
-                    if (prePatchCache != null)
-                    {
-                        WriteToLog("Processing patch results");
+                    WriteToLog("Processing patch results");
 
+                    result.InvalidatedDueToPatch = prePatchEbx != null || prePatchRes != null || prePatchChk != null;
+
+                    if (prePatchEbx != null)
+                    {
                         List<Guid> foundObjs = new List<Guid>();
                         List<EbxAssetEntry> modifiedObjs = new List<EbxAssetEntry>();
                         List<EbxAssetEntry> addedObjs = new List<EbxAssetEntry>();
                         List<EbxAssetEntry> removedObjs = new List<EbxAssetEntry>();
 
-                        foreach (EbxAssetEntry ebx in prePatchCache)
+                        foreach (EbxAssetEntry ebx in prePatchEbx)
                         {
                             EbxAssetEntry entry = GetEbxEntry(ebx.Guid);
                             if (entry != null)
@@ -706,9 +717,101 @@ namespace FrostySdk.Managers
                             }
                         }
 
-                        result.AddedAssets = addedObjs;
-                        result.ModifiedAssets = modifiedObjs;
-                        result.RemovedAssets = removedObjs;
+                        result.AddedEbxAssets = addedObjs;
+                        result.ModifiedEbxAssets = modifiedObjs;
+                        result.RemovedEbxAssets = removedObjs;
+                    }
+
+                    if (prePatchRes != null)
+                    {
+                        List<ulong> foundObjs = new List<ulong>();
+                        List<ResAssetEntry> modifiedObjs = new List<ResAssetEntry>();
+                        List<ResAssetEntry> addedObjs = new List<ResAssetEntry>();
+                        List<ResAssetEntry> removedObjs = new List<ResAssetEntry>();
+
+                        foreach (ResAssetEntry res in prePatchRes)
+                        {
+                            ResAssetEntry entry = GetResEntry(res.ResRid);
+                            if (entry != null)
+                            {
+                                // entry was found
+                                foundObjs.Add(res.ResRid);
+                                if (entry.Sha1 != res.Sha1)
+                                {
+                                    // entry was modified
+                                    modifiedObjs.Add(entry);
+                                }
+                            }
+                            else
+                            {
+                                // entry was added
+                                removedObjs.Add(new ResAssetEntry()
+                                {
+                                    Name = res.Name,
+                                    Type = res.Type,
+                                    ResRid = res.ResRid,
+                                });
+                            }
+                        }
+
+                        foreach (ResAssetEntry entry in resList.Values)
+                        {
+                            if (!foundObjs.Contains(entry.ResRid))
+                            {
+                                // entry was added
+                                addedObjs.Add(entry);
+                            }
+                        }
+
+                        result.AddedResAssets = addedObjs;
+                        result.ModifiedResAssets = modifiedObjs;
+                        result.RemovedResAssets = removedObjs;
+                    }
+
+                    if (prePatchChk != null)
+                    {
+                        List<Guid> foundObjs = new List<Guid>();
+                        List<ChunkAssetEntry> modifiedObjs = new List<ChunkAssetEntry>();
+                        List<ChunkAssetEntry> addedObjs = new List<ChunkAssetEntry>();
+                        List<ChunkAssetEntry> removedObjs = new List<ChunkAssetEntry>();
+
+                        foreach (ChunkAssetEntry chk in prePatchChk)
+                        {
+                            ChunkAssetEntry entry = GetChunkEntry(chk.Id);
+                            if (entry != null)
+                            {
+                                // entry was found
+                                foundObjs.Add(chk.Id);
+                                if (entry.Sha1 != chk.Sha1)
+                                {
+                                    // entry was modified
+                                    modifiedObjs.Add(entry);
+                                }
+                            }
+                            else
+                            {
+                                // entry was added
+                                removedObjs.Add(new ChunkAssetEntry()
+                                {
+                                    Name = chk.Name,
+                                    Type = chk.Type,
+                                    Id = chk.Id,
+                                });
+                            }
+                        }
+
+                        foreach (ChunkAssetEntry entry in chunkList.Values)
+                        {
+                            if (!foundObjs.Contains(entry.Id))
+                            {
+                                // entry was added
+                                addedObjs.Add(entry);
+                            }
+                        }
+
+                        result.AddedChkAssets = addedObjs;
+                        result.ModifiedChkAssets = modifiedObjs;
+                        result.RemovedChkAssets = removedObjs;
                     }
                 }
 
@@ -2039,9 +2142,11 @@ namespace FrostySdk.Managers
                 customAssetManagers[type].OnCommand(command, value);
         }
 
-        private bool ReadFromCache(out List<EbxAssetEntry> prePatchCache)
+        private bool ReadFromCache(out List<EbxAssetEntry> prePatchEbx, out List<ResAssetEntry> prePatchRes, out List<ChunkAssetEntry> prePatchChk)
         {
-            prePatchCache = null;
+            prePatchEbx = null;
+            prePatchRes = null;
+            prePatchChk = null;
             if (!File.Exists(fs.CacheName + ".cache"))
                 return false;
 
@@ -2066,7 +2171,9 @@ namespace FrostySdk.Managers
                 if (head != fs.Head)
                 {
                     bIsPatched = true;
-                    prePatchCache = new List<EbxAssetEntry>();  
+                    prePatchEbx = new List<EbxAssetEntry>();
+                    prePatchRes = new List<ResAssetEntry>();
+                    prePatchChk = new List<ChunkAssetEntry>();
                 }
 
                 int count = reader.ReadInt();
@@ -2149,7 +2256,7 @@ namespace FrostySdk.Managers
                     if (bIsPatched)
                     {
                         entry.Guid = ebxGuid;
-                        prePatchCache.Add(entry);
+                        prePatchEbx.Add(entry);
                     }
                     else
                     {
@@ -2202,12 +2309,18 @@ namespace FrostySdk.Managers
                     for (int j = 0; j < subCount; j++)
                         entry.Bundles.Add(reader.ReadInt());
 
-                    if (!bIsPatched)
+                    if (bIsPatched)
+                    {
+                        prePatchRes.Add(entry);
+                    }
+                    else
                     {
                         resList.Add(entry.Name, entry);
                         if (entry.ResRid != 0)
                             resRidList.Add(entry.ResRid, entry);
                     }
+
+
                 }
 
                 // chunk
@@ -2263,8 +2376,14 @@ namespace FrostySdk.Managers
                     for (int j = 0; j < subCount; j++)
                         entry.Bundles.Add(reader.ReadInt());
 
-                    if(!bIsPatched)
+                    if (bIsPatched)
+                    {
+                        prePatchChk.Add(entry);
+                    }
+                    else
+                    {
                         chunkList.Add(entry.Id, entry);
+                    }
                 }
             }
 

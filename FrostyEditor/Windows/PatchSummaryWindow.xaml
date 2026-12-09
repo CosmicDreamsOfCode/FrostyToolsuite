@@ -28,10 +28,10 @@
         
         <Grid Grid.Row="1" Margin="2">
             <TabControl VerticalAlignment="Stretch" HorizontalAlignment="Stretch" SelectionChanged="TabControl_SelectionChanged">
-                <TabItem Header="Assets Added" IsSelected="True">
+                <TabItem Header="EBX Added" IsSelected="True">
                     <Border BorderBrush="#454545" BorderThickness="2" Background="{StaticResource WindowBackground}">
                         <Grid>
-                            <ListBox x:Name="addedAssetsList">
+                            <ListBox x:Name="addedEbxList">
                                 <ListBox.ItemTemplate>
                                     <DataTemplate>
                                         <StackPanel Orientation="Horizontal" Height="22">
@@ -49,10 +49,10 @@
                         </Grid>
                     </Border>
                 </TabItem>
-                <TabItem Header="Assets Modified">
+                <TabItem Header="EBX Modified">
                     <Border BorderBrush="#454545" BorderThickness="2" Background="{StaticResource WindowBackground}">
                         <Grid>
-                            <ListBox x:Name="modifiedAssetsList">
+                            <ListBox x:Name="modifiedEbxList">
                                 <ListBox.ItemTemplate>
                                     <DataTemplate>
                                         <StackPanel Orientation="Horizontal" Height="22">
@@ -70,10 +70,136 @@
                         </Grid>
                     </Border>
                 </TabItem>
-                <TabItem Header="Assets Removed">
+                <TabItem Header="EBX Removed">
                     <Border BorderBrush="#454545" BorderThickness="2" Background="{StaticResource WindowBackground}">
                         <Grid>
-                            <ListBox x:Name="removedAssetsList">
+                            <ListBox x:Name="removedEbxList">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" Height="22">
+                                            <Image x:Name="imageRect"  Grid.Column="0" Width="16" Height="16" Source="{Binding Path=Type, Converter={StaticResource StringToBitmapSourceConverter}}"/>
+                                            <TextBlock Margin="6,0,0,0" Text="{Binding Path=DisplayName}" VerticalAlignment="Center" FontFamily="MS Reference Sans Serif" FontWeight="Normal"/>
+                                            <TextBlock Margin="6,0,0,0" VerticalAlignment="Center" FontFamily="MS Reference Sans Serif" FontWeight="Normal" Opacity="0.5">
+                                                <TextBlock.Text>
+                                                    <Binding Path="Name" StringFormat="({0})"/>
+                                                </TextBlock.Text>
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Grid>
+                    </Border>
+                </TabItem>
+                <TabItem Header="RES Added" IsSelected="True">
+                    <Border BorderBrush="#454545" BorderThickness="2" Background="{StaticResource WindowBackground}">
+                        <Grid>
+                            <ListBox x:Name="addedResList">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" Height="22">
+                                            <Image x:Name="imageRect"  Grid.Column="0" Width="16" Height="16" Source="{Binding Path=Type, Converter={StaticResource StringToBitmapSourceConverter}}"/>
+                                            <TextBlock Margin="6,0,0,0" Text="{Binding Path=DisplayName}" VerticalAlignment="Center" FontFamily="MS Reference Sans Serif" FontWeight="Normal"/>
+                                            <TextBlock Margin="6,0,0,0" VerticalAlignment="Center" FontFamily="MS Reference Sans Serif" FontWeight="Normal" Opacity="0.5">
+                                                <TextBlock.Text>
+                                                    <Binding Path="Name" StringFormat="({0})"/>
+                                                </TextBlock.Text>
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Grid>
+                    </Border>
+                </TabItem>
+                <TabItem Header="RES Modified">
+                    <Border BorderBrush="#454545" BorderThickness="2" Background="{StaticResource WindowBackground}">
+                        <Grid>
+                            <ListBox x:Name="modifiedResList">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" Height="22">
+                                            <Image x:Name="imageRect"  Grid.Column="0" Width="16" Height="16" Source="{Binding Path=Type, Converter={StaticResource StringToBitmapSourceConverter}}"/>
+                                            <TextBlock Margin="6,0,0,0" Text="{Binding Path=DisplayName}" VerticalAlignment="Center" FontFamily="MS Reference Sans Serif" FontWeight="Normal"/>
+                                            <TextBlock Margin="6,0,0,0" VerticalAlignment="Center" FontFamily="MS Reference Sans Serif" FontWeight="Normal" Opacity="0.5">
+                                                <TextBlock.Text>
+                                                    <Binding Path="Name" StringFormat="({0})"/>
+                                                </TextBlock.Text>
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Grid>
+                    </Border>
+                </TabItem>
+                <TabItem Header="RES Removed">
+                    <Border BorderBrush="#454545" BorderThickness="2" Background="{StaticResource WindowBackground}">
+                        <Grid>
+                            <ListBox x:Name="removedResList">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" Height="22">
+                                            <Image x:Name="imageRect"  Grid.Column="0" Width="16" Height="16" Source="{Binding Path=Type, Converter={StaticResource StringToBitmapSourceConverter}}"/>
+                                            <TextBlock Margin="6,0,0,0" Text="{Binding Path=DisplayName}" VerticalAlignment="Center" FontFamily="MS Reference Sans Serif" FontWeight="Normal"/>
+                                            <TextBlock Margin="6,0,0,0" VerticalAlignment="Center" FontFamily="MS Reference Sans Serif" FontWeight="Normal" Opacity="0.5">
+                                                <TextBlock.Text>
+                                                    <Binding Path="Name" StringFormat="({0})"/>
+                                                </TextBlock.Text>
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Grid>
+                    </Border>
+                </TabItem>
+                <TabItem Header="CHUNK Added" IsSelected="True">
+                    <Border BorderBrush="#454545" BorderThickness="2" Background="{StaticResource WindowBackground}">
+                        <Grid>
+                            <ListBox x:Name="addedChkList">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" Height="22">
+                                            <Image x:Name="imageRect"  Grid.Column="0" Width="16" Height="16" Source="{Binding Path=Type, Converter={StaticResource StringToBitmapSourceConverter}}"/>
+                                            <TextBlock Margin="6,0,0,0" Text="{Binding Path=DisplayName}" VerticalAlignment="Center" FontFamily="MS Reference Sans Serif" FontWeight="Normal"/>
+                                            <TextBlock Margin="6,0,0,0" VerticalAlignment="Center" FontFamily="MS Reference Sans Serif" FontWeight="Normal" Opacity="0.5">
+                                                <TextBlock.Text>
+                                                    <Binding Path="Name" StringFormat="({0})"/>
+                                                </TextBlock.Text>
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Grid>
+                    </Border>
+                </TabItem>
+                <TabItem Header="CHUNK Modified">
+                    <Border BorderBrush="#454545" BorderThickness="2" Background="{StaticResource WindowBackground}">
+                        <Grid>
+                            <ListBox x:Name="modifiedChkList">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" Height="22">
+                                            <Image x:Name="imageRect"  Grid.Column="0" Width="16" Height="16" Source="{Binding Path=Type, Converter={StaticResource StringToBitmapSourceConverter}}"/>
+                                            <TextBlock Margin="6,0,0,0" Text="{Binding Path=DisplayName}" VerticalAlignment="Center" FontFamily="MS Reference Sans Serif" FontWeight="Normal"/>
+                                            <TextBlock Margin="6,0,0,0" VerticalAlignment="Center" FontFamily="MS Reference Sans Serif" FontWeight="Normal" Opacity="0.5">
+                                                <TextBlock.Text>
+                                                    <Binding Path="Name" StringFormat="({0})"/>
+                                                </TextBlock.Text>
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Grid>
+                    </Border>
+                </TabItem>
+                <TabItem Header="CHUNK Removed">
+                    <Border BorderBrush="#454545" BorderThickness="2" Background="{StaticResource WindowBackground}">
+                        <Grid>
+                            <ListBox x:Name="removedChkList">
                                 <ListBox.ItemTemplate>
                                     <DataTemplate>
                                         <StackPanel Orientation="Horizontal" Height="22">
